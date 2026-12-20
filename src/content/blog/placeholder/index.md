@@ -1,0 +1,15 @@
+---
+title: This site
+description: Well really it's the creation of this whole site AND of the blog post.
+date: 2026-12-19
+tags:
+  - Random Blog Post
+---
+
+## I. First GitHub site thing
+
+I made this thing, I think it's pretty cool, no dynamic display of when I write/wrote the post though.
+
+## II. I think it's cool
+
+I think I might add sections that host my favourite art pieces or songs? Who knows.

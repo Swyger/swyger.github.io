@@ -1,0 +1,97 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const docs = await getCollection('docs');
+  return docs.map((entry) => ({
+    params: { slug: entry.id === 'intro' ? undefined : entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const tocHeadings = entry.id === 'intro'
+  ? []
+  : headings.filter((heading) => heading.depth > 1 && heading.depth <= 3);
+---
+
+<Base
+  title={entry.data.title}
+  description={entry.data.description}
+  tabTitle={entry.id === 'intro' ? 'my boring website thing' : undefined}
+  headings={tocHeadings}
+>
+  <article class="panel markdown">
+    <h1>{entry.data.title}</h1>
+    {entry.data.description && <p class="page-description">{entry.data.description}</p>}
+    <Content />
+  </article>
+</Base>
+
+<script>
+  import { greetings, greetingWeights } from '../data/greetings.js';
+
+  const greetingElement = document.querySelector('[data-greeting]');
+  if (greetingElement) {
+    const categories = Object.entries(greetingWeights);
+    const totalWeight = categories.reduce((total, [, weight]) => total + weight, 0);
+    let remainingWeight = Math.random() * totalWeight;
+    let selectedCategory = '';
+
+    for (const [category, weight] of categories) {
+      remainingWeight -= weight;
+      if (remainingWeight < 0) {
+        selectedCategory = category;
+        break;
+      }
+    }
+
+    const options = greetings[selectedCategory];
+    if (!options?.length) {
+      console.error(`No greetings configured for category "${selectedCategory}".`);
+    } else {
+      const selected = options[Math.floor(Math.random() * options.length)];
+      greetingElement.dataset.greetingType = selectedCategory;
+
+      if (selectedCategory === 'quotes' || selectedCategory === 'rareQuotes') {
+        if (typeof selected.text !== 'string') {
+          console.error('Quote greetings must have a text string.');
+        } else if (selected.attribution !== undefined && typeof selected.attribution !== 'string') {
+          console.error('Quote attributions must be strings.');
+        } else {
+          const quote = document.createElement('em');
+          quote.textContent = `"${selected.text}"`;
+          const content = [quote];
+          if (selected.attribution) {
+            const attribution = document.createElement('span');
+            attribution.className = 'quote-attribution';
+            attribution.textContent = ` — ${selected.attribution}`;
+            content.push(attribution);
+          }
+          greetingElement.replaceChildren(...content);
+        }
+      } else {
+        let text = selected;
+        if (selectedCategory === 'timeBased') {
+          const hour = new Date().getHours();
+          const period = hour >= 5 && hour < 12
+            ? 'morning'
+            : hour >= 12 && hour < 17
+              ? 'afternoon'
+              : hour >= 17 && hour < 22
+                ? 'evening'
+                : 'night';
+          text = selected[period] ?? selected.late;
+        }
+
+        if (typeof text !== 'string') {
+          console.error(`No greeting text configured for category "${selectedCategory}".`);
+        } else {
+          greetingElement.textContent = text;
+        }
+      }
+    }
+  }
+</script>

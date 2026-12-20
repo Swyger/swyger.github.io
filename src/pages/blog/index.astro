@@ -1,0 +1,119 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { resolveTag } from '../../site.js';
+
+const posts = (await getCollection('blog')).sort((a, b) => b.data.date - a.data.date);
+const tags = [...new Set(posts.flatMap((post) => post.data.tags))]
+  .sort((a, b) => resolveTag(a).label.localeCompare(resolveTag(b).label));
+const wordCount = (body) => body
+  .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+  .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+  .replace(/[`*_#>]/g, ' ')
+  .trim()
+  .split(/\s+/)
+  .filter(Boolean)
+  .length;
+---
+
+<Base title="Blog">
+  <div class="blog-layout" data-blog-index>
+    <section class="panel blog-results">
+      <h1>Thoughts</h1>
+      {posts.length > 0 ? (
+        <div class="table-scroll">
+          <table class="article-list">
+            <thead>
+              <tr><th scope="col">Date Written</th><th scope="col">Post</th><th scope="col">Length</th></tr>
+            </thead>
+            <tbody data-post-list>
+              {posts.map((post) => {
+                const date = post.data.date.toISOString();
+                const dateLabel = `${date.slice(8, 10)}/${date.slice(5, 7)}/${date.slice(0, 4)}`;
+                const words = wordCount(post.body ?? '');
+                const searchIndex = [post.data.title, post.data.description ?? '', post.body ?? '', ...post.data.tags].join(' ');
+                return (
+                  <tr
+                    data-post-row
+                    data-title={post.data.title}
+                    data-description={post.data.description ?? ''}
+                    data-tags={JSON.stringify(post.data.tags)}
+                    data-search={searchIndex}
+                    data-word-count={words}
+                    data-date={date}
+                  >
+                    <td class="article-date"><time datetime={date}>{dateLabel}</time></td>
+                    <td><a href={`/blog/${post.id}`}>{post.data.title}</a></td>
+                    <td class="article-words">{words} words</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p class="empty-state">No posts yet. Check back soon.</p>
+      )}
+      <p class="empty-state" data-no-results hidden>No posts match these filters.</p>
+    </section>
+
+    <aside class="search-tools">
+      <form class="blog-filters" data-blog-filters>
+        <h2 class="search-tools-title">Searching Tools</h2>
+        <label>
+          Search
+          <input type="search" name="search" placeholder="Search posts" autocomplete="off" />
+        </label>
+        <div class="tag-picker">
+          <label for="tag-choice">Tag</label>
+          <select id="tag-choice" data-tag-choice>
+            <option value="">Add a tag...</option>
+            {tags.map((tag) => <option value={tag}>{resolveTag(tag).label}</option>)}
+          </select>
+          <ul class="selected-tags" data-selected-tags aria-label="Selected tags" aria-live="polite" hidden></ul>
+        </div>
+        <fieldset class="filter-pair">
+          <legend>Min/Max Words</legend>
+          <label>
+            Min
+            <input type="number" name="minWords" min="0" step="1" />
+          </label>
+          <label>
+            Max
+            <input type="number" name="maxWords" min="0" step="1" />
+          </label>
+        </fieldset>
+        <fieldset class="filter-pair">
+          <legend>From/To Date</legend>
+          <label>
+            From
+            <input type="text" name="fromDate" inputmode="numeric" placeholder="dd/mm/yyyy" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" maxlength="10" autocomplete="off" />
+          </label>
+          <label>
+            To
+            <input type="text" name="toDate" inputmode="numeric" placeholder="dd/mm/yyyy" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" maxlength="10" autocomplete="off" />
+          </label>
+        </fieldset>
+        <p class="date-hint">Dates use DD/MM/YYYY.</p>
+        <label>
+          Sort by
+          <select name="sort">
+            <option value="relevance">Best match / newest</option>
+            <option value="newest">Newest</option>
+            <option value="oldest">Oldest</option>
+            <option value="shortest">Shortest</option>
+            <option value="longest">Longest</option>
+          </select>
+        </label>
+        <button type="reset">Clear filters</button>
+        <p class="filter-status" data-filter-status aria-live="polite"></p>
+        <p class="date-error" data-date-error role="alert" hidden>Enter a valid date in DD/MM/YYYY format.</p>
+      </form>
+    </aside>
+  </div>
+</Base>
+
+<script>
+  import { initBlogFilters } from '../../lib/blog-filters.js';
+  initBlogFilters();
+</script>

@@ -1,0 +1,41 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { resolveTag, tagHref } from '../../site.js';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const isoDate = entry.data.date.toISOString();
+const date = `${isoDate.slice(8, 10)}/${isoDate.slice(5, 7)}/${isoDate.slice(0, 4)}`;
+const tocHeadings = headings.filter((heading) => heading.depth > 1 && heading.depth <= 3);
+---
+
+<Base
+  title={entry.data.title}
+  description={entry.data.description}
+  headings={tocHeadings}
+>
+  <article class="box">
+    <h1 class="sr-only">{entry.data.title}</h1>
+    <fieldset class="inner">
+      <legend>{entry.data.title}</legend>
+      {entry.data.description && <p class="post-description">{entry.data.description}</p>}
+      <p class="meta">
+        <time datetime={isoDate}>{date}</time> |{' '}
+        {entry.data.tags.map((tag, i) => (
+          <>
+            {i > 0 && ', '}
+            <a href={tagHref(tag)}>{resolveTag(tag).label}</a>
+          </>
+        ))}
+      </p>
+      <hr />
+      <div class="markdown"><Content /></div>
+    </fieldset>
+  </article>
+</Base>
