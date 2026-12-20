@@ -95,7 +95,7 @@ export const greetings = {
   // Example: { text: "Don't stop here.", attribution: "Proverbs 27:17" }
   quotes: [
     { text: 'Iron sharpens iron, and one man sharpens another.', attribution: 'Proverbs 27:17 ESV' },
-    { text: 'Men use to be made out of iron when the ships were made out of wood, however now, the men are said to be be made out wood, and the ships of iron.' , attribution: 'Dutch Proverb' },
+    { text: 'Men use to be made out of iron when the ships were made out of wood, however now, the men are said to be made out wood, and the ships of iron.' , attribution: 'Dutch Proverb' },
     { text: 'Small beginnings are still beginnings.' },
     { text: 'To stop means to go backwards.' },
     { text: 'Make it so that what you cannot control has no power over you.' },
