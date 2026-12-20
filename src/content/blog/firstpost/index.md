@@ -13,3 +13,7 @@ I made this thing, I think it's pretty cool, no dynamic display of when I write/
 ## II. I think it's cool
 
 I think I might add sections that host my favourite art pieces or songs? Who knows.
+
+## III I shouldnt forget this site either lol
+
+I think I should also remind myself that this site exists so I don't forget about it lol.
