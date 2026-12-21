@@ -56,5 +56,41 @@ const ariaCurrent = (href) => href === path || (href !== '/' && path.startsWith(
         </div>
       </main>
     </div>
+  <script>
+    const annotationButtons = document.querySelectorAll('.markdown .annotation-trigger');
+    const lastNoteByBlock = new Map();
+
+    annotationButtons.forEach((button, index) => {
+      const noteText = button.dataset.note?.trim();
+      if (!noteText) {
+        console.error('Annotation buttons require a non-empty data-note attribute.');
+        return;
+      }
+
+      const block = button.closest('p, h1, h2, h3, h4, h5, h6, li, blockquote');
+      if (!block) {
+        console.error('Annotation buttons must be inside a paragraph, heading, list item, or blockquote.');
+        return;
+      }
+
+      const note = document.createElement('div');
+      note.className = 'annotation-note';
+      note.id = `annotation-note-${index + 1}`;
+      note.textContent = noteText;
+      note.hidden = true;
+      button.setAttribute('aria-controls', note.id);
+      button.setAttribute('aria-expanded', 'false');
+
+      const previousNote = lastNoteByBlock.get(block) ?? block;
+      previousNote.after(note);
+      lastNoteByBlock.set(block, note);
+
+      button.addEventListener('click', () => {
+        const isExpanded = button.getAttribute('aria-expanded') === 'true';
+        button.setAttribute('aria-expanded', String(!isExpanded));
+        note.hidden = isExpanded;
+      });
+    });
+  </script>
   </body>
 </html>

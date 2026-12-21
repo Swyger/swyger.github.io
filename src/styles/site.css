@@ -7,6 +7,7 @@
   --accent: #a855f7;
   --highlight: #ffd447;
   --line: rgba(168, 85, 247, 0.55);
+  --container-padding: 7px 16px;
   font: 18px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   color: var(--text);
   background: var(--background);
@@ -135,7 +136,7 @@ main {
   grid-row: 1;
   max-height: calc(100vh - 2rem);
   overflow: auto;
-  padding: 0.75rem 1rem;
+  padding: var(--container-padding);
   border: 1px dashed var(--line);
   background: var(--panel);
 }
@@ -165,16 +166,35 @@ main {
 
 .panel,
 .box {
-  padding: clamp(1rem, 3vw, 2rem);
+  padding: var(--container-padding);
   border: 1px dashed var(--line);
   background: var(--panel);
 }
 
 .panel h1,
 .inner > legend {
-  margin: 0 0 1rem;
+  margin: 0 0 0.5rem;
   color: var(--text);
   font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.blog-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+  padding: 0.2rem 0.5rem;
+  border: 1px dashed var(--line);
+  color: var(--text);
+  background: var(--background);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.blog-back span:first-child {
+  color: var(--accent);
   font-weight: 700;
 }
 
@@ -229,7 +249,7 @@ p:last-child {
   grid-row: 1;
   max-height: calc(100vh - 2rem);
   overflow: auto;
-  padding: 1rem;
+  padding: var(--container-padding);
   border: 1px dashed var(--line);
   background: var(--panel);
 }
@@ -426,29 +446,76 @@ p:last-child {
   white-space: nowrap;
 }
 
+.article-list th.article-words {
+  text-align: right;
+}
+
 .table-scroll {
   overflow-x: auto;
 }
 
 .meta {
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.375rem;
   font-size: 0.85rem;
 }
 
 .post-description {
-  margin: 0.5rem 0;
+  margin: 0.25rem 0;
   color: var(--muted);
 }
 
 .home-greeting {
-  margin-block: 1rem 1.5rem;
-  padding: 1rem;
-  border: 1px dashed var(--line);
-  background: var(--background);
+  max-width: 65ch;
+  margin-block: 0.4rem;
+  padding: 0 0 0 1rem;
+  border-left: 3px solid var(--accent);
+  background: transparent;
+}
+
+.markdown .page-description + h2,
+.markdown .home-greeting + h2 {
+  margin-top: 0.4rem;
+}
+
+.home-greeting[data-greeting-type='quotes'],
+.home-greeting[data-greeting-type='rareQuotes'] {
+  display: grid;
+}
+
+.home-greeting[data-greeting-type='quotes'] .quote-content,
+.home-greeting[data-greeting-type='rareQuotes'] .quote-content {
+  display: block;
+  grid-area: 1 / 1;
+  transition: opacity 350ms ease, transform 350ms ease;
+}
+
+.home-greeting[data-greeting-type='quotes'] .quote-reserve,
+.home-greeting[data-greeting-type='rareQuotes'] .quote-reserve {
+  display: grid;
+  grid-area: 1 / 1;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.quote-content.quote-leaving {
+  opacity: 0;
+  transform: translateX(-1rem);
+}
+
+.home-time {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--line);
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.markdown p:has(+ .home-time) {
+  margin-bottom: 0.5rem;
 }
 
 .page-description {
-  margin: -0.5rem 0 1.5rem;
+  margin: -0.5rem 0 0.4rem;
   color: var(--muted);
 }
 
@@ -475,7 +542,7 @@ p:last-child {
 }
 
 hr {
-  margin: 1.25rem 0;
+  margin: 0.625rem 0;
   border: 0;
   border-top: 1px dashed var(--line);
 }
@@ -486,8 +553,39 @@ hr {
 
 .markdown h2,
 .markdown h3 {
-  margin-block: 1.5em 0.5em;
+  margin-block: 0.75em 0.25em;
   color: var(--text);
+}
+
+.markdown .annotation-trigger {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+
+.markdown .annotation-trigger:hover {
+  color: var(--highlight);
+}
+
+.markdown .annotation-trigger:focus-visible {
+  outline: 1px dashed var(--highlight);
+  outline-offset: 0.2em;
+}
+
+.markdown .annotation-note {
+  margin-block: 0.4rem 0.75rem;
+  padding: 0.25rem 0 0.25rem 0.75rem;
+  border-left: 3px solid var(--accent);
+  color: var(--muted);
 }
 
 .markdown img {
@@ -545,6 +643,11 @@ hr {
   .article-words {
     display: none;
   }
+
+  .quote-attribution {
+    display: block;
+    margin-top: 0.25rem;
+  }
 }
 
 @media (max-width: 860px) {
@@ -580,5 +683,12 @@ hr {
   .blog-results {
     order: 1;
     width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-greeting[data-greeting-type='quotes'] .quote-content,
+  .home-greeting[data-greeting-type='rareQuotes'] .quote-content {
+    transition: none;
   }
 }

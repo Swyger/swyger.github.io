@@ -33,6 +33,45 @@ const tocHeadings = entry.id === 'intro'
 <script>
   import { greetings, greetingWeights } from '../data/greetings.js';
 
+  const johannesburgTimeElement = document.querySelector('[data-johannesburg-time]');
+  if (johannesburgTimeElement) {
+    const timeZone = 'Africa/Johannesburg';
+    const dateFormatter = new Intl.DateTimeFormat('en-GB', {
+      timeZone,
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+    const timeFormatter = new Intl.DateTimeFormat('en-GB', {
+      timeZone,
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23',
+    });
+    const twelveHourFormatter = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      hour: 'numeric',
+      minute: '2-digit',
+      hourCycle: 'h12',
+    });
+
+    const updateJohannesburgTime = () => {
+      const now = new Date();
+      const dateParts = Object.fromEntries(dateFormatter.formatToParts(now).map(({ type, value }) => [type, value]));
+      const timeParts = Object.fromEntries(timeFormatter.formatToParts(now).map(({ type, value }) => [type, value]));
+      const twelveHourParts = Object.fromEntries(twelveHourFormatter.formatToParts(now).map(({ type, value }) => [type, value]));
+
+      johannesburgTimeElement.textContent =
+        `It's ${dateParts.day} ${dateParts.month} ${dateParts.year}, ` +
+        `${timeParts.hour}:${timeParts.minute}:${timeParts.second} ` +
+        `(${twelveHourParts.hour}:${twelveHourParts.minute} ${twelveHourParts.dayPeriod}) where I am.`;
+    };
+
+    updateJohannesburgTime();
+    window.setInterval(updateJohannesburgTime, 1000);
+  }
+
   const greetingElement = document.querySelector('[data-greeting]');
   if (greetingElement) {
     const categories = Object.entries(greetingWeights);
@@ -52,27 +91,73 @@ const tocHeadings = entry.id === 'intro'
     if (!options?.length) {
       console.error(`No greetings configured for category "${selectedCategory}".`);
     } else {
-      const selected = options[Math.floor(Math.random() * options.length)];
       greetingElement.dataset.greetingType = selectedCategory;
 
       if (selectedCategory === 'quotes' || selectedCategory === 'rareQuotes') {
-        if (typeof selected.text !== 'string') {
-          console.error('Quote greetings must have a text string.');
-        } else if (selected.attribution !== undefined && typeof selected.attribution !== 'string') {
-          console.error('Quote attributions must be strings.');
-        } else {
+        const quoteContent = document.createElement('span');
+        quoteContent.className = 'quote-content';
+        const quoteReserve = document.createElement('span');
+        quoteReserve.className = 'quote-reserve';
+        quoteReserve.setAttribute('aria-hidden', 'true');
+
+        const createQuoteContent = (selected) => {
+          if (typeof selected.text !== 'string') {
+            console.error('Quote greetings must have a text string.');
+            return null;
+          }
+
+          if (selected.attribution !== undefined && typeof selected.attribution !== 'string') {
+            console.error('Quote attributions must be strings.');
+            return null;
+          }
+
+          const content = document.createElement('span');
+          content.className = 'quote-content';
           const quote = document.createElement('em');
-          quote.textContent = `"${selected.text}"`;
-          const content = [quote];
+          quote.textContent = `“${selected.text}”`;
+          content.append(quote);
           if (selected.attribution) {
             const attribution = document.createElement('span');
             attribution.className = 'quote-attribution';
             attribution.textContent = ` — ${selected.attribution}`;
-            content.push(attribution);
+            content.append(attribution);
           }
-          greetingElement.replaceChildren(...content);
+          return content;
+        };
+
+        const renderQuote = (selected) => {
+          const content = createQuoteContent(selected);
+          if (!content) return false;
+          quoteContent.replaceChildren(...content.childNodes);
+          return true;
+        };
+
+        for (const option of options) {
+          const reservedQuote = createQuoteContent(option);
+          if (reservedQuote) quoteReserve.append(reservedQuote);
+        }
+        greetingElement.replaceChildren(quoteContent, quoteReserve);
+
+        let selectedQuoteIndex = Math.floor(Math.random() * options.length);
+        if (renderQuote(options[selectedQuoteIndex])) {
+          const transitionDuration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 350;
+
+          window.setInterval(() => {
+            const nextQuoteIndex = options.length > 1
+              ? (selectedQuoteIndex + 1 + Math.floor(Math.random() * (options.length - 1))) % options.length
+              : selectedQuoteIndex;
+
+            quoteContent.classList.add('quote-leaving');
+            window.setTimeout(() => {
+              if (renderQuote(options[nextQuoteIndex])) {
+                selectedQuoteIndex = nextQuoteIndex;
+              }
+              quoteContent.classList.remove('quote-leaving');
+            }, transitionDuration);
+          }, 30000);
         }
       } else {
+        const selected = options[Math.floor(Math.random() * options.length)];
         let text = selected;
         if (selectedCategory === 'timeBased') {
           const hour = new Date().getHours();
