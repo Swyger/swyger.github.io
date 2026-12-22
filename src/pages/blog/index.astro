@@ -2,18 +2,11 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { resolveTag } from '../../site.js';
+import { countPostWords, formatWordCount } from '../../lib/blog-word-count.js';
 
 const posts = (await getCollection('blog')).sort((a, b) => b.data.date - a.data.date);
 const tags = [...new Set(posts.flatMap((post) => post.data.tags))]
   .sort((a, b) => resolveTag(a).label.localeCompare(resolveTag(b).label));
-const wordCount = (body) => body
-  .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
-  .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-  .replace(/[`*_#>]/g, ' ')
-  .trim()
-  .split(/\s+/)
-  .filter(Boolean)
-  .length;
 ---
 
 <Base title="Blog">
@@ -30,7 +23,7 @@ const wordCount = (body) => body
               {posts.map((post) => {
                 const date = post.data.date.toISOString();
                 const dateLabel = `${date.slice(8, 10)}/${date.slice(5, 7)}/${date.slice(0, 4)}`;
-                const words = wordCount(post.body ?? '');
+                const { main: mainWords, total: words, annotations: annotationWords } = countPostWords(post.body ?? '');
                 const searchIndex = [post.data.title, post.data.description ?? '', post.body ?? '', ...post.data.tags].join(' ');
                 return (
                   <tr
@@ -44,7 +37,9 @@ const wordCount = (body) => body
                   >
                     <td class="article-date"><time datetime={date}>{dateLabel}</time></td>
                     <td><a href={`/blog/${post.id}`}>{post.data.title}</a></td>
-                    <td class="article-words">{words} words</td>
+                    <td class="article-words">
+                      {formatWordCount(mainWords)} words{annotationWords > 0 && ` (+${formatWordCount(annotationWords)} in annotations)`}
+                    </td>
                   </tr>
                 );
               })}
