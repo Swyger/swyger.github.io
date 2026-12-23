@@ -1,0 +1,76 @@
+---
+import Base from '../layouts/Base.astro';
+
+const quotes = [
+  {
+    text: 'Life can only be understood backwards; but it must be lived forwards.',
+    author: 'Søren Kierkegaard',
+    source: 'Journals (1843)',
+  },
+  {
+    text: "Man's nature, so to speak, is a perpetual factory of idols.",
+    author: 'John Calvin',
+    source: 'Institutes of the Christian Religion 1.11.8',
+  },
+  {
+    text: 'Our wisdom, in so far as it ought to be deemed true and solid wisdom, consists almost entirely of two parts: the knowledge of God and of ourselves.',
+    author: 'John Calvin',
+    source: 'Institutes of the Christian Religion 1.1.1',
+  },
+  {
+    text: 'The life of man, solitary, poor, nasty, brutish, and short.',
+    author: 'Thomas Hobbes',
+    source: 'Leviathan, ch. 13 (1651)',
+  },
+  {
+    text: 'Every man takes the limits of his own field of vision for the limits of the world.',
+    author: 'Arthur Schopenhauer',
+    source: 'Parerga and Paralipomena',
+  },
+  {
+    text: 'While we are postponing, life speeds by.',
+    author: 'Seneca',
+    source: 'Letters to Lucilius 1',
+  },
+  {
+    text: 'After darkness, light.',
+    author: 'Post tenebras lux',
+    source: 'Motto of the Reformation in Geneva',
+  },
+];
+const pageDescription = 'A collection of quotations I like.';
+---
+
+<Base title="Quotes" description={pageDescription}>
+  <section class="panel quotes-intro">
+    <h1>Quotes</h1>
+    <p class="page-description">{pageDescription}</p>
+    <p>This page gathers words I want to remember and return to. The quotes are shuffled each time you visit.</p>
+  </section>
+
+  <section class="quote-grid" aria-label="Quotes">
+    {quotes.map(({ text, author, source }) => (
+      <figure class="quote-card">
+        <blockquote>{text}</blockquote>
+        <figcaption class="quote-card-attribution">
+          <span class="quote-card-author">{author}</span>
+          <cite>{source}</cite>
+        </figcaption>
+      </figure>
+    ))}
+  </section>
+</Base>
+
+<script>
+  const quoteGrid = document.querySelector('.quote-grid');
+  if (!(quoteGrid instanceof HTMLElement)) {
+    throw new Error('The quotes page requires a quote grid.');
+  }
+
+  const quoteCards = [...quoteGrid.children];
+  for (let index = quoteCards.length - 1; index > 0; index -= 1) {
+    const randomIndex = Math.floor(Math.random() * (index + 1));
+    [quoteCards[index], quoteCards[randomIndex]] = [quoteCards[randomIndex], quoteCards[index]];
+  }
+  quoteGrid.replaceChildren(...quoteCards);
+</script>

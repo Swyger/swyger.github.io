@@ -10,6 +10,7 @@ const pageLinks = [
   { label: 'About', href: '/about' },
   { label: 'Links', href: '/links' },
   { label: 'Cool Links', href: '/cool-links' },
+  { label: 'Quotes', href: '/quotes' },
   { label: 'Contact', href: '/contact' },
 ];
 

@@ -1,6 +1,7 @@
 ---
 import { site, menubar } from '../site.js';
 import { normalizePath } from '../lib/links.js';
+import ImageViewer from '../components/ImageViewer.astro';
 import '../styles/site.css';
 
 const { title, description, tabTitle, headings = [] } = Astro.props;
@@ -56,41 +57,10 @@ const ariaCurrent = (href) => href === path || (href !== '/' && path.startsWith(
         </div>
       </main>
     </div>
-  <script>
-    const annotationButtons = document.querySelectorAll('.markdown .annotation-trigger');
-    const lastAnnotationByBlock = new Map();
-
-    annotationButtons.forEach((button, index) => {
-      const annotationText = button.dataset.annotation?.trim();
-      if (!annotationText) {
-        console.error('Annotation buttons require a non-empty data-annotation attribute.');
-        return;
-      }
-
-      const block = button.closest('p, h1, h2, h3, h4, h5, h6, li, blockquote');
-      if (!block) {
-        console.error('Annotation buttons must be inside a paragraph, heading, list item, or blockquote.');
-        return;
-      }
-
-      const annotation = document.createElement('div');
-      annotation.className = 'annotation-content';
-      annotation.id = `annotation-${index + 1}`;
-      annotation.textContent = annotationText;
-      annotation.hidden = true;
-      button.setAttribute('aria-controls', annotation.id);
-      button.setAttribute('aria-expanded', 'false');
-
-      const previousAnnotation = lastAnnotationByBlock.get(block) ?? block;
-      previousAnnotation.after(annotation);
-      lastAnnotationByBlock.set(block, annotation);
-
-      button.addEventListener('click', () => {
-        const isExpanded = button.getAttribute('aria-expanded') === 'true';
-        button.setAttribute('aria-expanded', String(!isExpanded));
-        annotation.hidden = isExpanded;
-      });
-    });
-  </script>
+    <ImageViewer />
+    <script>
+      import { initAnnotations } from '../lib/annotations.js';
+      initAnnotations();
+    </script>
   </body>
 </html>

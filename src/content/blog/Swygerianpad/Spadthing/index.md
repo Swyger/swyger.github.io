@@ -21,5 +21,5 @@ It has limits. It is one person's tool, so it lacks everything I haven't needed 
 The program is pretty ass, in reality, but it does work well whenever I need to draw something quickly.
 
 here is a screenshot of the app, though, I don't really know what you expected to see.
-![Screenshot of Swygerianpad](/img/swygerianpad_screenshotforblogk.png)
+![Screenshot of Swygerianpad](/img/swygerianpad_screenshotforblogk.png){data-image-hover=false}
 These are however, the default colours (changeable)

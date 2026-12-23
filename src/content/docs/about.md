@@ -39,12 +39,39 @@ the South African Republic (before 1902!!), though I guess I could also just say
 
 Dutch Empire (<button class="annotation-trigger" type="button" data-annotation="I mentioned before that I am 'spiritually' dutch.">Obviously</button>??)
 
-<button class="annotation-trigger" type="button" data-annotation="I hate to admit that I like this little animated series because of the people it has attracted. I have known about Studio Massa before I even knew about ongezellig (I learned about ongzellig by some Afrikaans friend of mine) so I was kind of suprised that he created it. I think that it's a good 'show' so to say, because it unfortuantely shows how out of fear you can ruin everything and throw your life away, there are of course ways to not go down such a hole, such as having good friends who care about you. I don't think non-Dutch people are really capable of understanding why Ongezellig is so good however, since a lot of the non-Dutch people who like ongezellig are retarded.">Ongezellig</button>
+<button class="annotation-trigger" type="button" data-annotation-panel="ongezellig-annotation">Ongezellig</button>
+
+:::annotation{id="ongezellig-annotation"}
+
+I hate to admit that I like this little animated series because of the people it has attracted. I have known about Studio Massa before I even knew about Ongezellig (I learned about Ongezellig by some Afrikaans friend of mine) so I was kind of suprised that he created it.
+
+I think that it's a good 'show' so to say, because it unfortuantely shows how out of fear you can ruin everything and throw your life away, there are of course ways to not go down such a hole, such as having good friends who care about you. I don't think non-Dutch people are really capable of understanding why Ongezellig is so good however, since a lot of the non-Dutch people who like Ongezellig are retarded.
+
+:::
 
 <button class="annotation-trigger" type="button" data-annotation="I have no real right in saying I enjoy chess because I only really play with friends, and beyond that, I am not that skilled at it.">Chess</button>
 
 <button class="annotation-trigger" type="button" data-annotation="I have said before that I like business, I like real estate, I find it a bit interesting for some reason I can't explain why, maybe it's just the urge to larp being a dutch capitalist and neo-colonial by aquiring land for your empire">Real Estate</button>
 
-<button class="annotation-trigger" type="button" data-annotation="Explain to me how you can't like Church Architecture.">Church Architecture</button> ![Old Church](/img/AmsterdamOudeKerk2.jpg) Netherlands ^ ![Photo of GR](/img/GraaffReinetZA.jpg) South Africa ^
+<button class="annotation-trigger" type="button" data-annotation-panel="church-architecture-images">Church Architecture</button>
 
-I wanted to put the images in notes, but <button class="annotation-trigger" type="button" data-annotation="I am actually lying here, it's because of my shitty web design skills lol.">decided</button> you should see the Architecture.
+:::::annotation{id="church-architecture-images"}
+
+Explain to me how you can't like Church Architecture.
+
+::::image-gallery
+
+:::gallery-item
+![Dutch Reformed Church](/img/AmsterdamOudeKerk2.jpg)
+
+Amsterdam Oude Kerk
+:::
+
+:::gallery-item
+![Dutch Reformed Church](/img/GraaffReinetZA.jpg)
+
+Graaff Reinet
+:::
+
+::::
+:::::
