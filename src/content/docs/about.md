@@ -39,11 +39,24 @@ the South African Republic (before 1902!!), though I guess I could also just say
 
 Dutch Empire (<button class="annotation-trigger" type="button" data-annotation="I mentioned before that I am 'spiritually' dutch.">Obviously</button>??)
 
-<button class="annotation-trigger" type="button" data-annotation-panel="ongezellig-annotation">Ongezellig</button>
+<button class="annotation-trigger" type="button" data-annotation-panel="journalingabout-annotation">Journaling</button>
 
-:::annotation{id="ongezellig-annotation"}
+:::annotation{id="journalingabout-annotation"}
 
-I hate to admit that I like this little animated series because of the people it has attracted. I have known about Studio Massa before I even knew about Ongezellig (I learned about Ongezellig by some Afrikaans friend of mine) so I was kind of suprised that he created it.
+I have been journaling for a few years now, since `around 2024` and I will maybe publish some of ny writings to this site if I feel like it, maybe not always but I might. Some of what I write for this site might just be random stuff I decided to write about.
+
+I would also recommend anyone to journal or write down whatever thoughts they may have, it does help a little bit. I myself do not write every single day but typically once a month at least, sometimes if you write some random stuff about not being sure over what to write something will come to mind.
+
+Writing about your experiences also help you think more about them, maybe like a physical archive of everything you do or have done, I only personally write whatever I think is worth writing about, from mental health to just things you did, it's good to have a physical record of things you've done as well, as it feels more real and less abstract so to speak and easier to think about.
+:::
+
+<button class="annotation-trigger" type="button" data-annotation-panel="ongezelligabout-annotation">Ongezellig</button>
+
+:::annotation{id="ongezelligabout-annotation"}
+
+I should also first probably say that I understand the modern perception of this has changed somewhat due to certain non-dutch people and I understand this but however, I do not care and I elaborate further in the third paragraph.
+
+I hate to admit that I like this little animated series because of the people it has attracted. I have known about Studio Massa before I even knew about Ongezellig (I learned about Ongezellig by some Afrikaans friend of mine) so I was kind of suprised that he created it (also because of the other content which Studio Massa Creates, so it seems a bit 'out of place' in some way).
 
 I think that it's a good 'show' so to say, because it unfortuantely shows how out of fear you can ruin everything and throw your life away, there are of course ways to not go down such a hole, such as having good friends who care about you. I don't think non-Dutch people are really capable of understanding why Ongezellig is so good however, since a lot of the non-Dutch people who like Ongezellig are retarded.
 

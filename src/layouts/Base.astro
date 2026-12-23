@@ -1,5 +1,6 @@
 ---
 import { site, menubar } from '../site.js';
+import { siteNotice } from '../data/site-notice.js';
 import { normalizePath } from '../lib/links.js';
 import ImageViewer from '../components/ImageViewer.astro';
 import '../styles/site.css';
@@ -35,11 +36,46 @@ const ariaCurrent = (href) => href === path || (href !== '/' && path.startsWith(
     <div class="site-shell">
       <header class="site-header">
         <a class="site-brand" href="/">{site.title}</a>
-        <nav class="site-nav" aria-label="Primary">
-          {menubar.map((item) => (
-            <a href={item.href} aria-current={ariaCurrent(item.href)}>{item.label}</a>
-          ))}
-        </nav>
+        {siteNotice.enabled && (
+          <div class="site-notice-container">
+            <aside class="site-notice" aria-label="Site notice">
+              <button class="site-notice-trigger" type="button" aria-label="Open full site notice" aria-haspopup="dialog">
+                <span class={siteNotice.multiNoticeMode ? 'site-notice-track site-notice-track-multi' : 'site-notice-track'}>
+                  <span class="site-notice-sequence">
+                    {siteNotice.multiNoticeMode ? (
+                      <>
+                        {siteNotice.notices.map((notice, index) => (
+                          <>
+                            {index > 0 && <span class="site-notice-separator">{siteNotice.separator}</span>}
+                            <span class="site-notice-item">
+                              <span class="site-notice-tag">{notice.tag}</span>
+                              <span class="site-notice-item-text">{notice.text}</span>
+                            </span>
+                          </>
+                        ))}
+                        {siteNotice.notices.length > 0 && <span class="site-notice-separator">{siteNotice.separator}</span>}
+                      </>
+                    ) : (
+                      <span class="site-notice-text">{siteNotice.text}</span>
+                    )}
+                  </span>
+                </span>
+              </button>
+            </aside>
+          </div>
+        )}
+        <div class="site-actions">
+          <a class="site-home" href="/" aria-current={ariaCurrent('/')}>Home</a>
+          <a class="site-blog" href="/blog" aria-current={ariaCurrent('/blog')}>Blog</a>
+          <details class="site-menu">
+            <summary>Menu</summary>
+            <nav class="site-nav" aria-label="Site">
+              {menubar.filter((item) => item.href !== '/' && item.href !== '/blog').map((item) => (
+                <a href={item.href} aria-current={ariaCurrent(item.href)}><span>{item.label}</span></a>
+              ))}
+            </nav>
+          </details>
+        </div>
       </header>
       <main id="main" class={headings.length > 0 ? 'has-contents' : undefined}>
         {headings.length > 0 && (
@@ -57,10 +93,38 @@ const ariaCurrent = (href) => href === path || (href !== '/' && path.startsWith(
         </div>
       </main>
     </div>
+    {siteNotice.enabled && (
+      <dialog class="site-notice-dialog" aria-label="Site notice">
+        <div class="site-notice-dialog-header">
+          <h2>Site Notice</h2>
+          <button class="site-notice-close" type="button">Close</button>
+        </div>
+        {siteNotice.multiNoticeMode ? (
+          siteNotice.notices.map((notice) => (
+            <p>
+              <span class="site-notice-tag">{notice.tag}</span>
+              {' '}
+              <span class="site-notice-dialog-item-text">{notice.text}</span>
+            </p>
+          ))
+        ) : (
+          <p>{siteNotice.text}</p>
+        )}
+      </dialog>
+    )}
     <ImageViewer />
     <script>
       import { initAnnotations } from '../lib/annotations.js';
+      import { initSiteNotice } from '../lib/site-notice.js';
       initAnnotations();
+      initSiteNotice();
+
+      const siteMenu = document.querySelector('.site-menu');
+      document.addEventListener('click', (event) => {
+        if (siteMenu instanceof HTMLDetailsElement && siteMenu.open && event.target instanceof Node && !siteMenu.contains(event.target)) {
+          siteMenu.open = false;
+        }
+      });
     </script>
   </body>
 </html>
