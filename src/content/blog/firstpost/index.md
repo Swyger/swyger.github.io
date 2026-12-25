@@ -1,9 +1,9 @@
 ---
 title: This site
-description: Well really it's the creation of this whole site AND of the blog post.
+description: Well really it's the creation of this whole site AND of this post.
 date: 20-12-2026
 tags:
-  - Random Blog Post
+  - Random Thought
 ---
 
 ## I. First GitHub site thing

@@ -1,12 +1,12 @@
 export const site = {
   title: 'Swyger',
-  description: "Swyger's blog",
+  description: "Swyger's thoughts",
   themeColor: '#0b0810',
 };
 
 const pageLinks = [
   { label: 'Home', href: '/' },
-  { label: 'Blog', href: '/blog' },
+  { label: 'Thoughts', href: '/blog' },
   { label: 'About', href: '/about' },
   { label: 'Links', href: '/links' },
   { label: 'Cool Links', href: '/cool-links' },

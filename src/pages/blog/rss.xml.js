@@ -6,7 +6,7 @@ export async function GET(context) {
   const posts = await getCollection('blog');
   return rss({
     title: site.title,
-    description: "Swyger's blog",
+    description: "Swyger's thoughts",
     site: context.site,
     items: posts
       .sort((a, b) => b.data.date - a.data.date)

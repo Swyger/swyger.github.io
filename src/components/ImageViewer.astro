@@ -26,6 +26,7 @@
         <span class="image-viewer-arrow" aria-hidden="true">&gt;</span>
       </button>
       <p class="image-viewer-zoom-hint">hold shift and scroll to zoom</p>
+      <p class="image-viewer-touch-hint">Tap the left or right side of the image to move between images.</p>
       <p class="image-viewer-status" data-viewer-status role="status" aria-live="polite"></p>
     </footer>
   </div>
@@ -44,6 +45,7 @@
   const viewerCount = imageViewer.querySelector('[data-viewer-count]');
   const viewerStatus = imageViewer.querySelector('[data-viewer-status]');
   const closeButton = imageViewer.querySelector('[data-viewer-close]');
+  const imageStage = imageViewer.querySelector('.image-viewer-stage');
   const previousButton = imageViewer.querySelector('[data-viewer-previous]');
   const copyButton = imageViewer.querySelector('[data-viewer-copy]');
   const downloadButton = imageViewer.querySelector('[data-viewer-download]');
@@ -55,6 +57,7 @@
     || !(viewerCount instanceof HTMLElement)
     || !(viewerStatus instanceof HTMLElement)
     || !(closeButton instanceof HTMLButtonElement)
+    || !(imageStage instanceof HTMLElement)
     || !(previousButton instanceof HTMLButtonElement)
     || !(copyButton instanceof HTMLButtonElement)
     || !(downloadButton instanceof HTMLButtonElement)
@@ -71,6 +74,9 @@
   let zoomOffsetX = 0;
   let zoomOffsetY = 0;
   let lastWheelNavigation = Number.NEGATIVE_INFINITY;
+  const touchNavigation = window.matchMedia('(hover: none) and (pointer: coarse)');
+  const activeTouchPointers = new Set();
+  let touchStart = null;
   const tooltipTimers = new WeakMap();
 
   const getPageImages = () => [...pageContent.querySelectorAll('.markdown img')];
@@ -293,6 +299,45 @@
     zoomScale = nextScale;
     viewerImage.style.transform = `translate(${zoomOffsetX}px, ${zoomOffsetY}px) scale(${zoomScale})`;
   };
+  const handleTouchPointerDown = (event) => {
+    if (!touchNavigation.matches || !imageViewer.open || event.pointerType !== 'touch') return;
+    if (activeTouchPointers.size > 0) {
+      activeTouchPointers.add(event.pointerId);
+      touchStart = null;
+      return;
+    }
+    if (!(event.target instanceof Node) || !imageStage.contains(event.target)) return;
+
+    activeTouchPointers.add(event.pointerId);
+    touchStart = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+  };
+  const handleTouchPointerEnd = (event, cancelled = false) => {
+    if (event.pointerType !== 'touch' || !activeTouchPointers.has(event.pointerId)) return;
+    activeTouchPointers.delete(event.pointerId);
+    const start = touchStart;
+    if (!start || start.pointerId !== event.pointerId) {
+      if (activeTouchPointers.size === 0) touchStart = null;
+      return;
+    }
+    touchStart = null;
+
+    if (
+      cancelled
+      || activeTouchPointers.size > 0
+      || !touchNavigation.matches
+      || !imageViewer.open
+      || !(event.target instanceof Node)
+      || !imageStage.contains(event.target)
+      || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10
+    ) {
+      return;
+    }
+
+    const bounds = imageStage.getBoundingClientRect();
+    if (bounds.width === 0) return;
+    if (event.clientX < bounds.left + bounds.width / 2) navigateImages(-1);
+    else navigateImages(1);
+  };
 
   getPageImages().forEach(prepareImage);
   pageContent.addEventListener('click', (event) => {
@@ -318,8 +363,13 @@
     imageViewer.close();
   });
   imageViewer.addEventListener('close', () => {
+    activeTouchPointers.clear();
+    touchStart = null;
     if (opener?.isConnected) opener.focus();
   });
+  window.addEventListener('pointerdown', handleTouchPointerDown);
+  window.addEventListener('pointerup', (event) => handleTouchPointerEnd(event));
+  window.addEventListener('pointercancel', (event) => handleTouchPointerEnd(event, true));
   document.addEventListener('keydown', (event) => {
     if (!imageViewer.open || event.key !== 'Escape') return;
     event.preventDefault();
@@ -483,6 +533,15 @@
     font-size: 0.75rem;
   }
 
+  .image-viewer-touch-hint {
+    display: none;
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.75rem;
+    text-align: center;
+  }
+
   .image-viewer-status {
     min-height: 1.4em;
     color: var(--muted);
@@ -531,6 +590,22 @@
 
     .image-viewer-window {
       padding: 0.5rem;
+    }
+  }
+
+  @media (hover: none) and (pointer: coarse) {
+    .image-viewer-footer [data-viewer-previous],
+    .image-viewer-footer [data-viewer-next],
+    .image-viewer-center-actions {
+      display: none;
+    }
+
+    .image-viewer-zoom-hint {
+      display: none;
+    }
+
+    .image-viewer-touch-hint {
+      display: block;
     }
   }
 </style>

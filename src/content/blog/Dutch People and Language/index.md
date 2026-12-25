@@ -3,7 +3,7 @@ title: Dutch People & Language
 description: I yearn for a Brabantian wife.
 date: 22-12-2026
 tags:
-  - Random Blog Post
+  - Random Thought
   - Linguistics
 ---
 

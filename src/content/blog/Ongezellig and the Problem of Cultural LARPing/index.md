@@ -3,7 +3,7 @@ title: Ongezellig and the Problem of Cultural LARPing
 description: This also accidentally turned into a minor critque on Afrikaans people lol.
 date: 23-12-2026
 tags:
-  - Random Blog Post
+  - Random Thought
 ---
 
 ## Preface 

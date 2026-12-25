@@ -9,7 +9,7 @@ const tags = [...new Set(posts.flatMap((post) => post.data.tags))]
   .sort((a, b) => resolveTag(a).label.localeCompare(resolveTag(b).label));
 ---
 
-<Base title="Blog">
+<Base title="Thoughts">
   <div class="blog-layout" data-blog-index>
     <section class="panel blog-results">
       <h1>Thoughts</h1>
